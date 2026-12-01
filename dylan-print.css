@@ -1,0 +1,148 @@
+@property --dylan-turn-x {
+  syntax:"<number>"; inherits:false; initial-value:0;
+}
+/* The print, registered die and serial share a full 5:7 trim. */
+.card.nba.dylan-print {
+  padding:0; border:0; border-radius:1.1% / .8%; background:#eeece7;
+  --frame-stock:#d4bc72;
+}
+.dylan-art {
+  position:absolute; inset:0; width:100%; height:100%; display:block;
+}
+.card.nba.dylan-print[data-frame="red"] {--frame-stock:#c13c4c}
+.card.nba.dylan-print[data-frame="black"] {--frame-stock:#414148}
+.card.nba.dylan-print[data-frame="orange"] {--frame-stock:#e18a40}
+.card.nba.dylan-print[data-frame="gold"] {--frame-stock:#e7cf84}
+.card.nba.dylan-print[data-frame="foilfractor"] {--frame-stock:#e7c46d}
+
+.dylan-print[data-plate="auto"] {
+  --radiance:url("/pack-studio-iphone/assets/nba-print/dylan/auto-radiance.webp");
+  --deposit:url("/pack-studio-iphone/assets/nba-print/dylan/auto-yarn.webp");
+}
+.dylan-print[data-plate="stands"] {
+  --radiance:url("/pack-studio-iphone/assets/nba-print/dylan/stands-radiance.webp");
+  --deposit:url("/pack-studio-iphone/assets/nba-print/dylan/stands-screen.webp");
+}
+.dylan-rim {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none; isolation:isolate; background-color:var(--frame-stock);
+  -webkit-mask:var(--dylan-mask) center/100% 100% no-repeat;
+  mask:var(--dylan-mask) center/100% 100% no-repeat;
+}
+.dylan-frame,.dylan-reflection,.dylan-lustre {
+  position:absolute; inset:0; display:block;
+}
+/* Registered relief over the changing environment: the jersey perforations
+   and their shadows remain visible even in a strong specular reflection. */
+.dylan-frame {
+  z-index:2;
+  background:var(--dylan-mask) center/100% 100% no-repeat;
+  mix-blend-mode:hard-light;
+}
+.dylan-print[data-plate="auto"] .dylan-frame {opacity:.53}
+.dylan-print[data-plate="auto"].nbf-foilfractor .dylan-frame {opacity:.60}
+.dylan-print[data-plate="stands"] .dylan-frame {mix-blend-mode:soft-light}
+.dylan-print[data-plate="stands"][data-frame="black"] .dylan-frame {mix-blend-mode:hard-light}
+/* A thin clear coat leaves a small catch at the trimmed edge of the foil.
+   The full specular reflection is driven separately by the card angle. */
+.dylan-print[data-frame="gold"] .dylan-frame::after,
+.dylan-print[data-plate="auto"][data-frame="original"] .dylan-frame::after {
+  content:""; position:absolute; inset:0;
+  box-shadow:inset 0 .19cqw 0 #fffbdb8c,inset .16cqw 0 0 #fff9de48,inset 0 -.14cqw 0 #8a69303b;
+  background:linear-gradient(112deg,#fffbe80b,transparent 50%,#fff3cf05);
+}
+/* Opposite edges of the shallow die catch a little light even at rest.
+   Keep the embossing registered to the same repeat as the angled light. */
+.dylan-print.nbf-foilfractor .dylan-frame::before,
+.dylan-print.nbf-foilfractor .dylan-frame::after {
+  content:""; position:absolute; inset:0;
+  -webkit-mask:var(--etch) 0 0 / var(--nbf-period) var(--nbf-period) repeat;
+  mask:var(--etch) 0 0 / var(--nbf-period) var(--nbf-period) repeat;
+}
+.dylan-print.nbf-foilfractor .dylan-frame::before {
+  --etch:var(--nbf-mask-a); background:#ffedb5; opacity:.42;
+}
+.dylan-print.nbf-foilfractor .dylan-frame::after {
+  --etch:var(--nbf-mask-b); background:#9c743a; opacity:.26;
+}
+/* The FS-1 photograph sits on top of the complete body color. Its SVG die
+   supplies the only antialiased edge, including the counters of R, O, A, D. */
+.card.dylan-print[data-plate="stands"] .dylan-rim {
+  -webkit-mask:none; mask:none;
+}
+.card.dylan-print[data-plate="stands"] .dylan-art {
+  z-index:1;
+  -webkit-mask:url("/pack-studio-iphone/assets/nba-print/dylan/stands-window.svg") center/100% 100% no-repeat;
+  mask:url("/pack-studio-iphone/assets/nba-print/dylan/stands-window.svg") center/100% 100% no-repeat;
+}
+.card.nba.dylan-print[data-plate="stands"][data-frame="original"] {--frame-stock:#f2f0e9}
+/* The color of the light comes from the supplied gold scan, including its
+   olive troughs, pale yellow banks and broken secondary reflections. */
+.dylan-reflection {
+  --x:calc(var(--foil-x,0) + var(--dylan-turn-x,0)); --y:var(--foil-y,0);
+  --inclination:max(var(--x),calc(0 - var(--x)),var(--y),calc(0 - var(--y)));
+  isolation:isolate; opacity:clamp(.40,calc(.44 + var(--inclination)*.57),1);
+}
+.dylan-lustre::before,.dylan-deposit::before {
+  content:""; position:absolute; inset:-28% -42%;
+  background:var(--radiance) center/100% 100% no-repeat var(--frame-stock);
+  background-blend-mode:var(--radiance-blend,normal);
+  transform:translate3d(calc(var(--x)*14% - var(--y)*2%),calc(var(--y)*13% + var(--x)*1%),0)
+    rotate(calc(var(--y)*5deg - var(--x)*4deg));
+}
+/* The same environment seen through each parallel's colored foil. Leave
+   the two gold treatments in the source scan's measured spectral palette. */
+.dylan-print:is([data-frame="red"],[data-frame="orange"],[data-frame="black"]) {
+  --radiance-blend:hard-light;
+}
+.dylan-print[data-frame="black"] .dylan-lustre::before {filter:saturate(.22)}
+.dylan-print[data-frame="red"] .dylan-lustre::before {filter:saturate(.87)}
+.dylan-deposit {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  -webkit-mask:var(--deposit) center/100% 100% no-repeat;
+  mask:var(--deposit) center/100% 100% no-repeat;
+  mix-blend-mode:screen; opacity:clamp(.24,calc(.28 + var(--inclination)*.26),.54);
+}
+/* Yarn crowns and printed dots see the light at a slightly different angle
+   from the smooth foil. The highlight moves through this stationary mask. */
+.dylan-deposit::before {
+  background-blend-mode:normal;
+  filter:saturate(.3) contrast(1.75) brightness(1.18);
+  transform:translate3d(calc(var(--x)*17% + var(--y)*1.5%),calc(var(--y)*15% - var(--x)*1.8%),0)
+    rotate(calc(var(--y)*4deg - var(--x)*2.6deg));
+}
+.dylan-print[data-plate="stands"] .dylan-deposit {opacity:clamp(.55,calc(.62 + var(--inclination)*.38),1)}
+/* FoilFractor's registration stays fixed. Two angled light channels pass
+   through different parts of the embossed pattern as the card is tipped. */
+.card.dylan-print.nbf-foilfractor {--nbf-period:22cqw;--nbf-dye:#e6b957;--nbf-tail:#98703a;--nbf-hot:#fff0ac}
+.card.dylan-print.nbf-foilfractor .nbf-film {mask:none;opacity:clamp(0,calc(var(--inclination)*.87),.87);mix-blend-mode:hard-light}
+.card.dylan-print .nbf-channel>i {animation:none}
+.card.dylan-print .nbf-a>i {transform:translate3d(calc(var(--x)*23%),calc(var(--y)*17%),0)}
+.card.dylan-print .nbf-b>i {transform:translate3d(calc(var(--x)*-16%),calc(var(--y)*-21%),0)}
+
+/* Match the front face as it turns from edge-on to the small overshoot.
+   Bulk reveals retain their stagger, and the settled face returns to zero. */
+@media(prefers-reduced-motion:no-preference) {
+  .st-flipping>.dylan-print .dylan-reflection {
+    animation:dylan-pack-turn var(--flip-time) cubic-bezier(.3,.05,.22,1) both;
+  }
+  [data-turn-beat].st-flipping>.dylan-print .dylan-reflection {
+    animation-name:dylan-chase-turn; animation-timing-function:linear;
+  }
+  .st-spread-turn.st-flipping>.dylan-print .dylan-reflection {
+    animation-delay:var(--spread-delay);
+  }
+}
+@keyframes dylan-pack-turn {
+  0%,39% {--dylan-turn-x:-1.4} 70% {--dylan-turn-x:.32} 100% {--dylan-turn-x:0}
+}
+@keyframes dylan-chase-turn {
+  0%,52% {--dylan-turn-x:-1.4} 64% {--dylan-turn-x:-.97}
+  74% {--dylan-turn-x:-.38} 83% {--dylan-turn-x:.16} 100% {--dylan-turn-x:0}
+}
+
+.card.dylan-print .foil-serial {
+  inset:10.4% 8% auto auto; font-size:4.8cqw; max-width:none;
+}
+.card.dylan-print[data-plate="auto"] .foil-serial {
+  inset:auto 7.8% 20.45% auto; font-size:4.8cqw;
+}

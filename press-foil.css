@@ -1,0 +1,92 @@
+/* The upstream regular-holo plate is shipped verbatim in /vendor/pokemon-cards-css/.
+   Its spectrum, scanlines and glare are rasterized at rest. Only the light moves
+   under the stationary grain or the registered Shimmer / Mojo printing mask. */
+.card.front[data-rarity="rare holo"] {
+  --violet:#afabc9; --blue:#a8c9d4; --green:#c4d6c8; --yellow:#eee0b9; --red:#c7bfc3;
+  --pointer-x:48%; --pointer-y:46%; --background-x:48%; --background-y:51%;
+  --card-opacity:.45; --coat-alpha:.58; --foil-diffusion:.18; --clip:inset(0);
+}
+.card.front:is([data-reflection="4"],[data-reflection="5"],[data-reflection="6"]) {
+  --violet:#b396d2; --blue:#90badd; --green:#92d3bb; --yellow:#ecd895; --red:#d19a94;
+  --coat-alpha:.78; --foil-diffusion:.23;
+}
+.card.front:is([data-reflection="7"],[data-reflection="8"],[data-reflection="9"]) {
+  --violet:#aa7bce; --blue:#80b8df; --green:#97e7cf; --yellow:#f4dea5; --red:#e59eaf;
+  --coat-alpha:.94; --foil-diffusion:.30;
+}
+.card.front:is(.nbf-dyed,.wp-par):not(.series-celadon) {
+  --metal-ink:var(--nbf-dye,var(--wp-metal,#d0cbd6));
+  --violet:color-mix(in srgb,var(--metal-ink) 52%,#a88fc9);
+  --blue:color-mix(in srgb,var(--metal-ink) 42%,#9bbfea);
+  --green:color-mix(in srgb,var(--metal-ink) 55%,#bde8cd);
+  --yellow:color-mix(in srgb,var(--metal-ink) 46%,#fff0c1);
+  --red:color-mix(in srgb,var(--metal-ink) 60%,#eaaeb3);
+}
+.card.front:is(.series-celadon,.nbf-wood,.nbp-wood) {
+  --violet:#9ab5ad; --blue:#a9cbca; --green:#cce0cc; --yellow:#edddb8; --red:#c8c3b4;
+  --coat-alpha:.55; --foil-diffusion:.11;
+}
+.card.front[data-rarity] .press-surface {
+  --print-grain:var(--facet-map);
+  --grain-size:100% 100%;
+  --ambient:radial-gradient(ellipse at 52% 43%,transparent 10%,rgb(0 0 0 / var(--foil-diffusion)) 62%,#0006 115%);
+  mask-image:var(--print-grain),var(--ambient);
+  mask-size:var(--grain-size),100% 100%;
+  mask-position:center; mask-repeat:repeat,no-repeat;
+  isolation:auto; mix-blend-mode:hard-light; opacity:var(--coat-alpha);
+}
+.card.front.nba[data-rarity] .nbp-field {isolation:isolate}
+.card.front.nba[data-rarity] .nbp-field > :is(.press-surface,.print-pinlights) {inset:0}
+.card.front.series-auto[data-rarity] :is(.press-surface,.print-pinlights) {bottom:54.5%}
+.card.front.series-facsimile[data-rarity] :is(.press-surface,.print-pinlights) {bottom:35%}
+.card.front.series-relic[data-rarity] :is(.press-surface,.print-pinlights) {bottom:43%}
+.card.front.nbf .press-surface {
+  --print-grain:var(--nbf-mask-a);
+  --coat-alpha:.93; --foil-diffusion:.30;
+  --grain-size:var(--nbf-period) var(--nbf-period);
+}
+.card.front .press-angle, .card.front .press-orbit, .press-orbit > i, .press-orbit > i::after, .press-orbit > i::before {
+  position:absolute; display:block; pointer-events:none;
+}
+.card.front .press-angle {
+  inset:0;
+  transform:translate3d(var(--angle-x,calc(var(--glint,0%) * .26)),var(--angle-y,0%),0);
+  transition:transform .22s cubic-bezier(.19,.8,.32,1);
+}
+.card.front .press-orbit {
+  inset:-31% -48%;
+  /* Shallow angle through the foil produces a wide secondary reflection and a
+     narrow, brighter edge. Both taper away before reaching the print border. */
+  mask-image:linear-gradient(113deg,transparent 18%,#0004 28%,#0009 37%,#000 43%,#0009 46%,#0001 53%,transparent 58%,#0006 68%,transparent 81%);
+  animation:press-orbit var(--orbit-duration) var(--orbit-delay) cubic-bezier(.45,.01,.49,1) infinite;
+  animation-play-state:paused;
+}
+.press-orbit > i,.press-orbit > i::before,.press-orbit > i::after {inset:0}
+.card.front[data-rarity] .card__shine {
+  --scanlines-dark:#74808c; --scanlines-light:#c3cacf;
+  /* Apply the blend to the finished deposit once. Nested filtered surfaces
+     otherwise allocate several full-resolution buffers just as the card turns. */
+  filter:none; mix-blend-mode:normal;
+}
+.card.front.nbf:not(.nbf-dyed,.nbf-wood,.nbf-super,.nbf-foilfractor) {
+  --violet:#ad8ce5; --blue:#79badb; --green:#8edcbb; --yellow:#f1d699; --red:#e99ab1;
+}
+.card.front[data-rarity] .card__shine::before {opacity:.20;filter:none}
+.card.front[data-rarity] .card__shine::after {opacity:.24;filter:none}
+.card.front[data-rarity] .card__glare {--card-opacity:.33;filter:none}
+.card.front[data-rarity] .card__glare::after {filter:none}
+.card.front[data-rarity] .press-surface[data-lit] .press-orbit {animation-play-state:running}
+@keyframes press-orbit {
+  0%,100% {transform:translate3d(-29%,5%,0) rotate(-4deg)}
+  29% {transform:translate3d(4%,-8%,0) rotate(.5deg)}
+  52% {transform:translate3d(29%,-2%,0) rotate(4deg)}
+  78% {transform:translate3d(-4%,8%,0) rotate(1deg)}
+}
+/* Retain printed glints, pen and die highlights in their own registered locations. */
+.card.front[data-rarity] .print-pinlights {opacity:.50}
+:is(.st-room[data-paused],.st-hand-card.under,body:has(dialog[open]) :is(.st-room,.gallery-preview))
+  .card.front[data-rarity] .press-surface[data-lit] .press-orbit {animation-play-state:paused}
+@media (prefers-reduced-motion:reduce) {
+  .card.front .press-orbit {animation:none}
+  .card.front .press-angle {transition:none}
+}

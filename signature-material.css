@@ -1,0 +1,138 @@
+/* A felt marker deposits transparent dye on paper. The gold transfer is
+   opaque, with a moving highlight clipped to the exact nib outline. */
+.pen-mark {
+  position:relative;
+  display:block;
+  pointer-events:none;
+  isolation:isolate;
+}
+.pen-mark.pen-sheet {container-type:size}
+.pen-mark>.pen-body {
+  position:absolute;
+  inset:0;
+  display:block;
+  overflow:hidden;
+  -webkit-mask-image:var(--nib);
+  mask-image:var(--nib);
+  -webkit-mask-size:var(--nib-size,contain);
+  mask-size:var(--nib-size,contain);
+  -webkit-mask-position:var(--nib-x,50%) var(--nib-y,50%);
+  mask-position:var(--nib-x,50%) var(--nib-y,50%);
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+}
+.pen-sheet>.pen-body {
+  inset:auto;
+  left:50%;
+  top:50%;
+  width:min(100cqw,calc(100cqh * var(--cell-ratio)));
+  aspect-ratio:var(--cell-ratio);
+  transform:translate(-50%,-50%);
+}
+.pen-mark.pen-ink {--pen-dye:#164b91;mix-blend-mode:multiply}
+.pen-ink>.pen-body {
+  background:var(--pen-dye);
+  background:linear-gradient(150deg,var(--pen-dye) 12%,color-mix(in srgb,var(--pen-dye) 86%,transparent) 40%,var(--pen-dye) 64%,color-mix(in srgb,var(--pen-dye) 93%,transparent));
+}
+.wp-sign .pen-ink {--pen-dye:#20519b}
+/* The photographed 05/10 uses a saturated blue marker. Its mask already
+   carries the variations in deposited ink from the original card. */
+.wp-sign .pen-reference.pen-ink>.pen-body {background:#2846d6}
+.nbp-red-ink .pen-ink,.wp-sign .pen-ink.pen-red {--pen-dye:#bb1937}
+.pen-foil>.pen-body {
+  background:linear-gradient(114deg,#a97a35 0%,#f4d78e 23%,#c7984c 44%,#e7bb68 66%,#fff0b4 80%,#ae813f);
+}
+.pen-foil>.pen-body::before,
+.pen-foil>.pen-body::after {
+  content:"";
+  position:absolute;
+  inset:-5% -65%;
+  pointer-events:none;
+}
+.pen-foil>.pen-body::before {
+  background:linear-gradient(111deg,transparent 12%,#84551d72 25%,transparent 35%,
+    #fff8c6be 41%,#fffbe8 43%,#fbe6a287 46%,transparent 53%,#6f451845 63%,transparent 76%);
+  transform:translateX(calc(var(--glint,0%) * .52));
+  transition:transform .18s ease-out;
+}
+.pen-foil>.pen-body::after {
+  background:linear-gradient(113deg,transparent 34%,#fff0b666 43%,#fff6ccec 46%,transparent 50%);
+  transform:translateX(-25%);
+}
+:where(.detailface,.st-tile.revealed,.st-hand-card.top:not(.st-concealed)) .pen-foil>.pen-body::after {
+  animation:pen-foil-turn 5.8s ease-in-out infinite alternate;
+}
+@keyframes pen-foil-turn {
+  0%,12% {transform:translateX(-24%);opacity:.2}
+  55% {opacity:.65}
+  88%,100% {transform:translateX(24%);opacity:.26}
+}
+.nbp-stamp .nbp-signed:has(.pen-foil) {
+  color:#edddba;
+  border-color:#998159;
+  background:linear-gradient(180deg,transparent,#233035dd 38%,#202b2df5 82%);
+}
+.nbp-stamp .nbp-signed:has(.pen-foil)>small {color:#f1deab}
+.wp.series-facsimile .wp-sign {
+  inset:60.2% 7% 18.3%;
+  border:0;
+  background:linear-gradient(180deg,transparent,#222a29c9 58%,#282f2dee);
+  box-shadow:none;
+}
+.wp.series-auto .wp-sign {
+  inset:50.8% 31% 26.5% 4.5%;
+  border:0;
+  background:linear-gradient(105deg,#f7f1dff5,#f7f0deda 76%,#f7eddf00);
+}
+.wp.series-facsimile:has(.pen-reference) .wp-sign {
+  inset:48% 7% 19% 37%;
+  background:radial-gradient(ellipse at 50% 77%,#1b242478,transparent 75%);
+}
+.wp.series-auto:has(.pen-reference) .wp-sign {
+  inset:45% 32% 23% 4.5%;
+  background:linear-gradient(100deg,#f7f1ddf5,#f5efdddc 72%,#f5efdd00);
+}
+/* Rookie Photo Shoot signs across the pale foot of the picture. Keeping the
+   title on the right rail leaves the full writing width under the image. */
+.nbp-shoot.layout-signed-portrait .nbp-sheet {
+  --stock:#f6f1e7;
+  background:var(--stock);
+  box-shadow:inset 0 0 0 .8cqw var(--nbp-foil),inset 0 0 0 1.5cqw #eee6d7;
+}
+.nbp-shoot.layout-signed-portrait .nbp-sheet>.nbp-field {
+  inset:16% 11.7% 15% 4.4%;
+  border:0;
+  mask-image:linear-gradient(180deg,#000 0% 60%,#000b 74%,transparent 99%);
+}
+.nbp-shoot.layout-signed-portrait .nbp-print-caption {
+  inset:2.5% 27% auto 4.4%;
+  height:12.5%;
+  padding:0;
+  background:none;
+  border:0;
+}
+.nbp-shoot.layout-signed-portrait .nbp-print-caption .nbp-identity {gap:.65cqw}
+.nbp-shoot.layout-signed-portrait .nbp-print-caption [data-print-name] {font-size:6.7cqw}
+.nbp-shoot.layout-signed-portrait .nbp-sheet>.nbp-series-copy {
+  inset:24% 3.2% 21% auto;
+  writing-mode:vertical-rl;
+  text-align:center;
+  font:750 3.85cqw/1.05 'Arial Narrow',Arial,sans-serif;
+  letter-spacing:.045em;
+  color:#514c45;
+}
+.nbp-shoot.layout-signed-portrait .nbp-imprint>.nbp-folio {top:4.2%;right:3.5%}
+.nbp-shoot.layout-signed-portrait .nbp-imprint>.nbp-rc {top:15.9%;right:3%;width:7.6%}
+.nbp-shoot.layout-signed-portrait .nbp-ink-bay {
+  inset:auto 9.3% 2.9% 4.4%;
+  height:32%;
+  background:none;
+  border:0;
+}
+.nbp-shoot.layout-signed-portrait .nbp-ink-bay>.nbp-signed {background:none;border:0;padding:0}
+.nbp-shoot.layout-signed-portrait .nbp-ink-bay .nbp-marks {width:100%;height:87%}
+.nbp-shoot.layout-signed-portrait .nbp-signed small {color:#56524b}
+@media (prefers-reduced-motion:reduce) {
+  .pen-foil>.pen-body::before {transition:none}
+  :where(.detailface,.st-tile.revealed,.st-hand-card.top:not(.st-concealed)) .pen-foil>.pen-body::after {animation:none}
+}

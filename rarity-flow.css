@@ -1,0 +1,111 @@
+/* The drawing surface includes the space the light escapes into, measured in card units. */
+.rfx-flow pack-rarity-flow {
+  display:block; position:absolute; left:-32%; top:-23%; width:164%; height:146%;
+  pointer-events:none; user-select:none;
+}
+pack-rarity-flow canvas { display:block; width:100%; height:100%; }
+/* These crop bounds register the three baked bands against the original card.
+   The edge stays in contact as the two outer bands brighten and expand later. */
+.ittf-rim pack-rarity-flow {isolation:isolate}
+.ittf-rim .cup-scatter {
+  position:absolute;inset:7.92564% 9.7561%;display:block;pointer-events:none;
+  background:var(--cup-sheet) 50% var(--row)/100% 300% no-repeat;
+  mix-blend-mode:plus-lighter;opacity:var(--rest);transform:scale(var(--rest-x,1),var(--rest-y,1));
+}
+.scatter-edge {--row:0%;--min:.06;--max:.20;--rest:.13;--lag:0s}
+.scatter-near {--row:50%;--min:.018;--max:.141;--rest:.080;--lag:var(--near-lag);
+  --bright-x:1.0112;--bright-y:1.008;--rest-x:1.0056;--rest-y:1.004}
+.scatter-far {--row:100%;--min:.009;--max:.035;--rest:.022;--lag:var(--far-lag);
+  --bright-x:1.019;--bright-y:1.01357;--rest-x:1.0095;--rest-y:1.0068}
+@media(prefers-reduced-motion:no-preference) {
+  .ittf-rim [data-emitting]>.cup-scatter {
+    animation:cup-scatter-light var(--cup-period) calc(var(--cup-delay) + var(--lag)) cubic-bezier(.37,0,.63,1) infinite both;
+  }
+  @keyframes cup-scatter-light {
+    0%,100% {opacity:var(--min);transform:scale(1)}
+    50% {opacity:var(--max);transform:scale(var(--bright-x,1),var(--bright-y,1))}
+  }
+}
+.st-tile .rfx-flow pack-rarity-flow {
+  /* Feather only the space occupied by the slot caption below this print. */
+  -webkit-mask-image:radial-gradient(ellipse 23% 8% at 50% 94%, transparent 54%, #000 100%);
+  mask-image:radial-gradient(ellipse 23% 8% at 50% 94%, transparent 54%, #000 100%);
+}
+/* Old WTT and Flagship stock used different rhythms. The card alone moves, in a
+   short burst between rests; its table slot and caption remain anchored. */
+.card.reverse[data-pressure] {
+  --shake:.6px; --lean:.18deg; --wake-cycle:3.05s; --wake:stock-ripple;
+}
+.card.reverse[data-pressure="3"] { --shake:.9px; --lean:.25deg; --wake-cycle:2.95s; }
+.card.reverse:is([data-pressure="4"],[data-pressure="5"]) { --shake:1.15px; --lean:.4deg; --wake-cycle:2.6s; }
+.card.reverse:is([data-pressure="6"],[data-pressure="7"]) {
+  --shake:2.5px; --lean:.7deg; --wake-cycle:2.2s; --wake:foil-tremble;
+}
+.card.reverse:is([data-pressure="8"],[data-pressure="9"]) {
+  --shake:3.7px; --lean:1deg; --wake-cycle:1.8s; --wake:foil-tremble;
+}
+.card.wtt.reverse[data-pressure] {
+  --stock-strength:2; --wake:atlas-wake; --wake-cycle:2.25s;
+  transform-origin:50% 78%;
+}
+.card.wtt.reverse[data-pressure="5"] { --stock-strength:4; }
+.card.wtt.reverse[data-pressure="7"] { --stock-strength:6; --wake-cycle:1.85s; }
+.card.wtt.reverse[data-pressure="9"] { --stock-strength:8; --wake-cycle:1.85s; }
+.nbp.reverse.fs-seal-6 { --fs-tint:#fc82c8; --fs-ink:#472440; --fs-pivot:#ffe3f6; }
+.nbp.reverse.fs-seal-7 { --fs-tint:#ffc979; --fs-ink:#4d301f; --fs-pivot:#fff0ca; }
+.nbp.reverse.fs-seal-8 { --fs-tint:#a595ff; --fs-ink:#262044; --fs-pivot:#b3edff; }
+.nbp.reverse.fs-seal-9 { --fs-tint:#a978de; --fs-ink:#130f23; --fs-pivot:#e6c9ff; }
+.card.wp.reverse.tier-5 { --seal-tint:#b382f2; --seal-ink:#1b142e; --seal-pivot:#e7d9ff; }
+.card.reverse[data-pressure="9"] :is(.wp-back-etch,.nbp-back-engraving){
+  background:linear-gradient(127deg,#c4a3dd,#8a61ac 26%,#c9b9e5 39%,#544076 60%,#ad80d6 78%,#ab9abb);
+}
+.reverse[data-pressure] :is(.wp-back-etch,.nbp-back-engraving)::after {
+  content:""; position:absolute; inset:-6% -68%;
+  background:
+    radial-gradient(ellipse 23% 60% at 49% 32%,#f9ffffd4,transparent 94%),
+    linear-gradient(112deg,transparent 34%,#c6ecef61 44%,#eefaff91 49%,#a9c6ff2b 54%,transparent 68%);
+  animation:die-traverse 4.2s var(--wake-delay,0s) cubic-bezier(.34,.09,.44,.97) infinite alternate;
+}
+.reverse:is([data-pressure="7"],[data-pressure="8"],[data-pressure="9"]) :is(.wp-back-etch,.nbp-back-engraving)::after{
+  background:
+    radial-gradient(ellipse 17% 54% at 52% 33%,#fff8f6ec,transparent 92%),
+    linear-gradient(112deg,transparent 29%,#b1dbff4a 40%,#e9d5fa9c 49%,#b394ff49 56%,transparent 69%);
+  animation-duration:2.85s;
+}
+@keyframes die-traverse {
+  from { transform:translate3d(-40%,2%,0) rotate(-6deg);opacity:.44; }
+  56% { opacity:.96; }
+  to { transform:translate3d(39%,-2%,0) rotate(5deg);opacity:.62; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .st-tile.hidden .st-thumb>.reverse[data-pressure]:not(.st-flip-back),
+  .st-concealed .st-hand-inner>.reverse[data-pressure]:not(.st-flip-back),
+  .detailface .reverse[data-pressure],.blind-card .reverse[data-pressure] {
+    animation:var(--wake) var(--wake-cycle) var(--wake-delay,0s) linear infinite;
+  }
+  @keyframes stock-ripple {
+    0%,54%,78%,100% { transform:none; }
+    56%,61%,66%,71% { transform:translate3d(calc(-1 * var(--shake)),-.25px,0) rotate(calc(-1 * var(--lean))); }
+    58.5%,63.5%,68.5%,73.5% { transform:translate3d(var(--shake),.28px,0) rotate(var(--lean)); }
+    76% { transform:translate3d(calc(-.4 * var(--shake)),0,0); }
+  }
+  @keyframes foil-tremble {
+    0%,46%,78%,100% { transform:none; }
+    48%,53%,58%,63%,68%,73% { transform:translate3d(calc(-1 * var(--shake)),.5px,0) rotate(calc(-1 * var(--lean))); }
+    50.5%,55.5%,60.5%,65.5%,70.5%,75.5% { transform:translate3d(var(--shake),-.5px,0) rotate(var(--lean)); }
+  }
+  @keyframes atlas-wake {
+    0%,50%,86%,100% { transform:none; }
+    54%,62%,70%,78% { transform:translateX(calc(-.14px * var(--stock-strength))) rotate(calc(-.11deg * var(--stock-strength))); }
+    58%,66%,74%,82% { transform:translateX(calc(.16px * var(--stock-strength))) rotate(calc(.1deg * var(--stock-strength))); }
+  }
+}
+body:has(dialog[open]) .st-room .card.reverse[data-pressure],
+.st-room[data-paused] .card.reverse[data-pressure],
+body:has(dialog[open]) .st-room .reverse[data-pressure] :is(.wp-back-etch,.nbp-back-engraving)::after,
+.st-room[data-paused] .reverse[data-pressure] :is(.wp-back-etch,.nbp-back-engraving)::after { animation-play-state:paused; }
+@media(prefers-reduced-motion:reduce){
+  .reverse[data-pressure] :is(.wp-back-etch,.nbp-back-engraving)::after{
+    animation:none!important; transform:translateX(4%); opacity:.36;
+  }
+}
