@@ -1,5 +1,5 @@
 (()=>{
-  const scope=new URL('./',location.href),release='5aa80c0d3630d1e39ef1';
+  const scope=new URL('./',location.href),release='42e8f39700622d3eb437';
   const url=p=>new URL(p,scope).href;
   const stateCache='packstudio-iphone-sealed-state-v1',chunkCache='packstudio-iphone-sealed-chunks-v1';
   const statePath=url('.device/installed');

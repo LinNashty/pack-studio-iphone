@@ -1,10 +1,12 @@
 const root=new URL('./',self.registration.scope);
 const local=p=>new URL(p,root).href;
-const scope=root.pathname,release='5aa80c0d3630d1e39ef1';
+const scope=root.pathname,release='42e8f39700622d3eb437',upgradeFrom='5aa80c0d3630d1e39ef1';
 const shell='packstudio-iphone-gate-'+release,state='packstudio-iphone-sealed-state-v1',chunks='packstudio-iphone-sealed-chunks-v1';
 const boot=['invite.html','start.js','manifest.webmanifest','icon.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
-  const cache=await caches.open(shell);await cache.addAll(boot.map(local));await self.skipWaiting();
+  const cache=await caches.open(shell);
+  await cache.addAll(boot.map(p=>new Request(local(p),{cache:'reload'})));
+  await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('packstudio-iphone-gate-')&&k!==shell).map(k=>caches.delete(k)));
@@ -13,6 +15,43 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('message',e=>{if(e.data?.type==='sealed-version')e.ports[0]?.postMessage({sealed:release});});
 const mime={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',css:'text/css',webmanifest:'application/manifest+json',json:'application/json',webp:'image/webp',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',svg:'image/svg+xml',woff:'font/woff',woff2:'font/woff2',txt:'text/plain',md:'text/plain',bin:'application/octet-stream'};
 const clientsPlans=new Map(),plans=new Map(),blobs=new Map();
+let updating;
+const sha=async data=>new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+async function applyUpdate(){
+  if(!upgradeFrom||self.navigator.onLine===false)return;
+  const device=await caches.open(state),path=local('.device/installed'),record=await device.match(path);
+  if(!record)return;
+  const saved=await record.json();
+  if(saved.release!==upgradeFrom)return;
+  delete saved.release;
+  const key=await crypto.subtle.importKey('raw',await sha(new TextEncoder().encode('packstudio-code-update-v1\n'+JSON.stringify(saved))),'AES-GCM',false,['decrypt']);
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7000);
+  let packed;
+  try{
+    const response=await fetch(local('update.bin'),{cache:'no-store',signal:abort.signal});
+    if(!response.ok)return;
+    packed=new Uint8Array(await response.arrayBuffer());
+  }finally{clearTimeout(timer);}
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.subarray(0,12)},key,packed.subarray(12));
+  const patch=JSON.parse(new TextDecoder().decode(clear));
+  if(patch.release!==release)return;
+  const cache=await caches.open(chunks);
+  for(const [index,base64] of patch.parts){
+    const part=patch.plan.chunks[index];
+    const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+    const hash=Array.from(await sha(bytes),v=>v.toString(16).padStart(2,'0')).join('');
+    if(part.bytes!==bytes.length||part.hash!==hash)throw Error('Incomplete update');
+    await cache.put(local('.device/'+hash),new Response(bytes));
+  }
+  const available=new Set((await cache.keys()).map(request=>request.url));
+  if(!patch.plan.chunks.every(c=>available.has(local('.device/'+c.hash))))return;
+  await device.put(path,new Response(JSON.stringify({...patch.plan,release})));
+}
+function refresh(){
+  if(!updating)updating=applyUpdate().catch(()=>{}).finally(()=>{updating=null});
+  return updating;
+}
+self.addEventListener('activate',event=>event.waitUntil(refresh()));
 async function installed(){
   const record=await caches.match(local('.device/installed'),{cacheName:state});
   if(!record)return;
@@ -40,8 +79,13 @@ self.addEventListener('fetch',event=>{
   const req=event.request,u=new URL(req.url);
   if(req.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(scope))return;
   const rel=u.pathname.slice(scope.length);
-  if(rel.startsWith('sealed/')||rel==='catalog.bin'||rel==='sw.js')return;
+  if(rel.startsWith('sealed/')||rel==='catalog.bin'||rel==='update.bin'||rel==='sw.js')return;
+  // Pin existing tabs to their version. On a slow connection allow an offline
+  // game to open immediately while caching the update for the next launch.
+  const update=req.mode==='navigate'&&refresh();
+  if(update)event.waitUntil(update);
   event.respondWith((async()=>{
+    if(update)await Promise.race([update,new Promise(resolve=>setTimeout(resolve,850))]);
     if(boot.includes(rel))return await caches.match(local(rel),{cacheName:shell})||fetch(req);
     let plan=clientsPlans.get(event.clientId);
     if(req.mode==='navigate'||!plan){
