@@ -1,8 +1,0 @@
-/sw.js
-  Cache-Control: no-cache
-/mobile-offline-worker.js
-  Cache-Control: no-cache
-/offline-library/index.json
-  Cache-Control: no-cache
-/offline-library/*.bin
-  Cache-Control: public, max-age=31536000, immutable

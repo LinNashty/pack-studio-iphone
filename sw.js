@@ -1,33 +1,61 @@
-const scope="/pack-studio-iphone/";
-importScripts(scope+'mobile-offline-worker.js');
-
-// This origin contains only the local player. Keep its installer available
-// even if WebKit later evicts a group of downloaded cards.
-const shellName='packstudio-iphone-bootstrap-e2ec0902adee0ebad3';
-const bootstrap=["/pack-studio-iphone/","/pack-studio-iphone/pack-studio.webmanifest","/pack-studio-iphone/assets/app-icon-192.png","/pack-studio-iphone/assets/app-icon-512.png","/pack-studio-iphone/assets/flagship/manifest.json","/pack-studio-iphone/studio.css","/pack-studio-iphone/cards.css","/pack-studio-iphone/stage.css","/pack-studio-iphone/wtt-print.css","/pack-studio-iphone/celadon-canvas.css","/pack-studio-iphone/nba-print.css","/pack-studio-iphone/nba-finishes.css","/pack-studio-iphone/glass.css","/pack-studio-iphone/reveal.css","/pack-studio-iphone/unseal-motion.css","/pack-studio-iphone/foil-serial.css","/pack-studio-iphone/card-odds.css","/pack-studio-iphone/signature-material.css","/pack-studio-iphone/rarity-flow.css","/pack-studio-iphone/reveal-beat.css","/pack-studio-iphone/vendor/pokemon-cards-css/regular-holo.css","/pack-studio-iphone/vendor/pokemon-cards-css/shiny-rare.css","/pack-studio-iphone/press-foil.css","/pack-studio-iphone/dylan-print.css","/pack-studio-iphone/ittf-print.css","/pack-studio-iphone/ittf-gold-ink.css","/pack-studio-iphone/packaging-ittf.css","/pack-studio-iphone/offline-ui.css","/pack-studio-iphone/studio.js","/pack-studio-iphone/dylan-print.js","/pack-studio-iphone/foil-serial.js","/pack-studio-iphone/nba-finishes.js","/pack-studio-iphone/pen-strokes.js","/pack-studio-iphone/signature-plates.js","/pack-studio-iphone/engine/nba/printed-serial.mjs","/pack-studio-iphone/engine/wtt/release.mjs","/pack-studio-iphone/pack-progress.js","/pack-studio-iphone/rarity-light.js","/pack-studio-iphone/rarity-flow.js","/pack-studio-iphone/card-info.js","/pack-studio-iphone/ui.js","/pack-studio-iphone/press-foil.js","/pack-studio-iphone/ittf-print.js","/pack-studio-iphone/ittf-gold-ink.js","/pack-studio-iphone/assets/ittf-print/manifest.js","/pack-studio-iphone/wtt-print.js","/pack-studio-iphone/wtt-subject.js","/pack-studio-iphone/engine/wtt/catalog.mjs","/pack-studio-iphone/nba-print.js","/pack-studio-iphone/card-odds.js","/pack-studio-iphone/engine/wtt/pack-counts.mjs","/pack-studio-iphone/engine/wtt/v29-pack-counts.mjs","/pack-studio-iphone/pack-layout.js","/pack-studio-iphone/packaging.js","/pack-studio-iphone/packaging-ittf.js","/pack-studio-iphone/card-waterfall.js","/pack-studio-iphone/offline-mode.js","/pack-studio-iphone/offline-setup.js","/pack-studio-iphone/mobile-offline.js"];
-self.addEventListener('install',event=>event.waitUntil((async()=>{
-  const cache=await caches.open(shellName);
-  await cache.addAll(bootstrap);
-  await self.skipWaiting();
+const root=new URL('./',self.registration.scope);
+const local=p=>new URL(p,root).href;
+const scope=root.pathname,release='5aa80c0d3630d1e39ef1';
+const shell='packstudio-iphone-gate-'+release,state='packstudio-iphone-sealed-state-v1',chunks='packstudio-iphone-sealed-chunks-v1';
+const boot=['invite.html','start.js','manifest.webmanifest','icon.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const cache=await caches.open(shell);await cache.addAll(boot.map(local));await self.skipWaiting();
 })()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  const keys=await caches.keys();
-  await Promise.all(keys.filter(key=>key.startsWith('packstudio-iphone-bootstrap-')&&key!==shellName).map(key=>caches.delete(key)));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('packstudio-iphone-gate-')&&k!==shell).map(k=>caches.delete(k)));
   await self.clients.claim();
 })()));
+self.addEventListener('message',e=>{if(e.data?.type==='sealed-version')e.ports[0]?.postMessage({sealed:release});});
+const mime={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',css:'text/css',webmanifest:'application/manifest+json',json:'application/json',webp:'image/webp',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',svg:'image/svg+xml',woff:'font/woff',woff2:'font/woff2',txt:'text/plain',md:'text/plain',bin:'application/octet-stream'};
+const clientsPlans=new Map(),plans=new Map(),blobs=new Map();
+async function installed(){
+  const record=await caches.match(local('.device/installed'),{cacheName:state});
+  if(!record)return;
+  const p=await record.json();
+  if(!plans.has(p.release)){
+    if(plans.size>2)plans.delete(plans.keys().next().value);
+    plans.set(p.release,{chunks:p.chunks,files:new Map(p.files.map(([file,...loc])=>[file,loc]))});
+  }
+  return plans.get(p.release);
+}
+async function read(plan,file){
+  const loc=plan?.files.get(file);
+  if(!loc)return;
+  const [part,offset,length]=loc,hash=plan.chunks[part].hash;
+  let data=blobs.get(hash);
+  if(!data){
+    const bytes=await caches.match(local('.device/'+hash),{cacheName:chunks});
+    if(!bytes)return;
+    data=await bytes.blob();blobs.set(hash,data);
+    if(blobs.size>4)blobs.delete(blobs.keys().next().value);
+  }
+  return new Response(data.slice(offset,offset+length),{headers:{'Content-Type':mime[file.split('.').pop()]||'application/octet-stream','Content-Length':String(length),'X-Content-Type-Options':'nosniff'}});
+}
 self.addEventListener('fetch',event=>{
-  const request=event.request,url=new URL(request.url);
-  if(request.method!=='GET'||url.origin!==location.origin||!url.pathname.startsWith(scope)||url.pathname.startsWith(scope+'offline-library/'))return;
+  const req=event.request,u=new URL(req.url);
+  if(req.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(scope))return;
+  const rel=u.pathname.slice(scope.length);
+  if(rel.startsWith('sealed/')||rel==='catalog.bin'||rel==='sw.js')return;
   event.respondWith((async()=>{
-    if(offlineLibrary.eligible(event,url)){
-      const saved=await offlineLibrary.match(event,url);
-      if(saved)return saved;
+    if(boot.includes(rel))return await caches.match(local(rel),{cacheName:shell})||fetch(req);
+    let plan=clientsPlans.get(event.clientId);
+    if(req.mode==='navigate'||!plan){
+      plan=await installed();
+      const id=event.resultingClientId||event.clientId;
+      if(id&&plan){
+        if(clientsPlans.size>64)clientsPlans.delete(clientsPlans.keys().next().value);
+        clientsPlans.set(id,plan);
+      }
     }
-    const path=url.pathname===scope+'index.html'?scope:url.pathname;
-    if(bootstrap.includes(path)){
-      const saved=await caches.match(path,{cacheName:shellName});
-      if(saved)return saved;
-    }
-    return fetch(request);
+    const path=u.pathname===scope?scope+'index.html':decodeURIComponent(u.pathname);
+    const player=await read(plan,path);
+    if(player)return player;
+    if(rel===''||rel==='index.html')return await caches.match(local('invite.html'),{cacheName:shell})||fetch(local('invite.html'));
+    return new Response('Not found',{status:404});
   })());
 });
