@@ -1,6 +1,7 @@
 const root=new URL('./',self.registration.scope);
 const local=p=>new URL(p,root).href;
-const scope=root.pathname,release='42e8f39700622d3eb437',upgradeFrom='5aa80c0d3630d1e39ef1';
+const scope=root.pathname,release='b6487945fcbbbd763e3b',upgradeFrom='42e8f39700622d3eb437';
+const history={"5aa80c0d3630d1e39ef1":"42e8f39700622d3eb437"};
 const shell='packstudio-iphone-gate-'+release,state='packstudio-iphone-sealed-state-v1',chunks='packstudio-iphone-sealed-chunks-v1';
 const boot=['invite.html','start.js','manifest.webmanifest','icon.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -22,19 +23,21 @@ async function applyUpdate(){
   const device=await caches.open(state),path=local('.device/installed'),record=await device.match(path);
   if(!record)return;
   const saved=await record.json();
-  if(saved.release!==upgradeFrom)return;
+  if(saved.release===release)return;
+  const from=saved.release,next=from===upgradeFrom?release:history[from];
+  if(!next)return;
   delete saved.release;
   const key=await crypto.subtle.importKey('raw',await sha(new TextEncoder().encode('packstudio-code-update-v1\n'+JSON.stringify(saved))),'AES-GCM',false,['decrypt']);
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7000);
   let packed;
   try{
-    const response=await fetch(local('update.bin'),{cache:'no-store',signal:abort.signal});
+    const response=await fetch(local(from===upgradeFrom?'update.bin':'updates/'+from+'.bin'),{cache:'no-store',signal:abort.signal});
     if(!response.ok)return;
     packed=new Uint8Array(await response.arrayBuffer());
   }finally{clearTimeout(timer);}
   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:packed.subarray(0,12)},key,packed.subarray(12));
   const patch=JSON.parse(new TextDecoder().decode(clear));
-  if(patch.release!==release)return;
+  if(patch.release!==next)return;
   const cache=await caches.open(chunks);
   for(const [index,base64] of patch.parts){
     const part=patch.plan.chunks[index];
@@ -45,7 +48,8 @@ async function applyUpdate(){
   }
   const available=new Set((await cache.keys()).map(request=>request.url));
   if(!patch.plan.chunks.every(c=>available.has(local('.device/'+c.hash))))return;
-  await device.put(path,new Response(JSON.stringify({...patch.plan,release})));
+  await device.put(path,new Response(JSON.stringify({...patch.plan,release:next})));
+  if(next!==release)await applyUpdate();
 }
 function refresh(){
   if(!updating)updating=applyUpdate().catch(()=>{}).finally(()=>{updating=null});
@@ -79,7 +83,7 @@ self.addEventListener('fetch',event=>{
   const req=event.request,u=new URL(req.url);
   if(req.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(scope))return;
   const rel=u.pathname.slice(scope.length);
-  if(rel.startsWith('sealed/')||rel==='catalog.bin'||rel==='update.bin'||rel==='sw.js')return;
+  if(rel.startsWith('sealed/')||rel.startsWith('updates/')||rel==='catalog.bin'||rel==='update.bin'||rel==='sw.js')return;
   // Pin existing tabs to their version. On a slow connection allow an offline
   // game to open immediately while caching the update for the next launch.
   const update=req.mode==='navigate'&&refresh();
