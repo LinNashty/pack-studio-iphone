@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data: blob:; media-src 'self' blob: data:; frame-src blob:; connect-src 'self' blob: data:; manifest-src data: blob:; worker-src 'self' blob:; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#101215">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="拆卡台">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./icon.png">
+<title>抽卡模拟器 · 展柜版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:#101215;color:#f1f8f1;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color-scheme:dark}
+[hidden]{display:none!important}#shell{min-height:100vh;min-height:100dvh;padding:max(24px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 38%,#20433b87,transparent 62%)}
+header{width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header b{letter-spacing:-.45px;font-size:15px;font-weight:850;display:flex;align-items:center;gap:2px}header svg{margin-right:7px}header em{color:#afc9bc;font-style:normal}
+.year{color:#a0b9ad;letter-spacing:1.9px;font-size:12px}main{width:min(100%,340px);margin:auto;text-align:center;padding:20px 0}
+.deck{position:relative;width:142px;height:165px;margin:0 auto 28px;filter:drop-shadow(0 14px 15px #0004)}
+.deck>i,.deck>svg{position:absolute;inset:5px 16px;width:110px;height:154px;border:1px solid #d4ecdd6b;border-radius:9px;box-shadow:0 5px 12px #0006;transform-origin:50% 95%;background:linear-gradient(125deg,#619488,#203f3b 62%,#498073)}
+.deck>i:first-child{transform:rotate(-17deg) translate(-6px,-2px)}.deck>i:nth-child(2){transform:rotate(17deg) translate(7px,-3px);background:linear-gradient(140deg,#9a9363,#534b32 42%,#cdad77)}
+.deck>svg{background:linear-gradient(133deg,#eefff1,#adccbb 38%,#d6eed4 67%,#ffeab5);animation:drift 3s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateY(-7px) rotate(2deg)}}@media(prefers-reduced-motion:reduce){.deck>svg{animation:none}}
+main small{font-size:12px;letter-spacing:.22em;color:#bad7c6;font-weight:600}h1{font-size:clamp(41px,12vw,54px);letter-spacing:-.04em;line-height:1.1;margin:1px 0 26px}
+.line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-align:left}strong{font-size:17px;font-weight:650}#counter{font-size:15px;font-variant-numeric:tabular-nums;color:#cde9cf}
+.track{margin:11px 0 14px;height:6px;border-radius:10px;background:#354944;overflow:hidden}#fill{background:linear-gradient(90deg,#7ab695,#ebffd8);height:100%;width:0;transition:width .25s}
+p{margin:0;color:#bdd1c9;font-size:15px;line-height:1.65}#hint{text-align:left;min-height:3.3em}button{border:0;cursor:pointer;font:inherit;font-weight:600;border-radius:12px;background:#d1ead4;color:#0c211b;padding:11px 20px;min-height:44px}#act{width:100%;margin-top:18px}
+footer{max-width:360px;margin:0 auto;color:#a9beb5;text-align:center;font-size:14px}iframe{position:fixed;inset:0;width:100%;height:100%;z-index:1;border:0;background:#101215}#toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;background:#e2f5db;color:#173127;padding:10px 16px;text-align:center;width:max-content;max-width:94%;border-radius:14px;font-size:15px;font-weight:650;box-shadow:0 3px 22px #0005}
+@media(max-height:640px){main{padding:14px 0}.deck{display:none}h1{font-size:36px;margin-bottom:18px}#shell{padding-block:22px}}
+body{background:radial-gradient(ellipse 86% 52% at 50% 38%,#202831 0,#101215 84%);color:#f1f2f3}
+header em,header b,header svg,main small,h1{color:#eef3f7}
+header em{font-style:normal}header svg{stroke:#d5dbe3}
+.year,#counter,main p,footer{color:#b3b9c1}.track{background:#33383e}#fill{background:#d5dbe3}
+.deck>i:first-child{background:linear-gradient(155deg,#627689,#19252f 88%)}
+.deck>i:nth-child(2){background:linear-gradient(155deg,#c8cdd2,#434a52 88%)}
+.deck>svg{background:linear-gradient(135deg,#f2f6fa,#99aec1 35%,#d9dfe4 66%,#8998a4);stroke:#273846}
+h1{font-size:clamp(35px,10vw,46px);margin-bottom:36px}#shell{padding-top:max(24px,env(safe-area-inset-top))}
+#act{background:#d5dbe3;color:#15181b}
+iframe{background:#101215}
+</style>
+</head>
+<body>
+<div id="shell">
+<header><b><svg width="25" height="25" viewBox="0 0 26 26" fill="none" stroke="#d5edd8" stroke-width="2"><rect x="9" y="3" width="14" height="20" rx="2"/><path d="M5 20 2 6Q2 4 5 4"/></svg>PACK<em>STUDIO</em></b><span class="year">12.13 R1</span></header>
+<main>
+<div class="deck" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 110 154" fill="none" stroke="#183b32" stroke-width="2"><rect x="6" y="6" width="98" height="142" rx="4" stroke-width="1"/><path d="M16 18h39M16 23h15m48 108h15m-39 5h39"/><g transform="rotate(-27 55 77)"><circle cx="55" cy="77" r="34"/><path d="M21 77h68M55 43v68M29 55q39 22 0 44m52-44q-39 22 0 44"/></g><path d="m88 15 2 7 7 2-7 2-2 7-2-7-7-2 7-2zm-66 105 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#183b32" stroke="none"/></svg></div>
+<small>PACK STUDIO &nbsp; / &nbsp; SHOWCASE</small>
+<h1>抽卡模拟器</h1>
+<div class="line"><strong aria-live="polite" id="status">正在准备展柜</strong><span id="counter"></span></div>
+<div class="track" role="progressbar" aria-label="离线准备进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div id="fill"></div></div>
+<p id="hint">首次打开请保持联网，准备好后会自动进入产品画册。</p>
+<button id="act" hidden>继续下载</button>
+<noscript>请使用开启了 JavaScript 的浏览器打开此链接。</noscript>
+</main>
+<footer id="tip">iPhone 可在 Safari 中轻点「分享」并选择「添加到主屏幕」。首次从主屏幕打开时请保持联网。</footer>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>(()=>{
+'use strict';
+const P={"id":"639facd1995a2247","hash":"d5d3ef86d98aa26151301f0e5d7ca718b0f5349b46d76673332f26c9d5076252","bytes":58895778,"total":42594110,"parts":[["dfc7cdb3ffcdc925895dcd644cb93e8927f51d81fa1a15d06b9093308e4e51a7",520],["de73c80c6739671cb4aa928be3b03c2b35e8021a6663ee4f177d747006bbbcbf",430661],["8e419aac3a0433191b984e28da2a2867c26fddd03581420b76ee3073cf84eea2",431342],["6dd3747f48734e1b55a38ceda0287dceeaaaa530d2066ffab3b7e946269be1ed",431448],["975b391a5a0d3684a467f55ca9555d13750d6e086ab7ff7ad4447caf51f9b474",431227],["e7ffc186bab7daa5ee6bc0d3444898defae27a724ff79ac2590e4d965929d1c6",431241],["97fad62e89c2324b4f561a9354662afb9cad861eb5f7f5102500e12a11b737ab",431535],["50b87c737cfb744c2840f6785f94b4c9c6c08a5c9645410f84ce5cfd15e0780d",431607],["ec9ada23ad8b3843082a587c107d6a8750c8c421c78fd5dedeee8bedc9a9eda3",431406],["c3939b2c4d31b31bdc4816fe4aef7b634a5be5451fee42a87662f8d4f183acd6",431302],["7343897f57f18e1760c85b2670d3887ecea0b11cf0342c4cc1a697c5ac0e6733",431490],["b1ffbe744db04a0fa36eac1cf19a3b887815cf3107c3e3077d3a2409c3ad2ea0",431849],["f3d332e1e796d7c0bcb6d389c0bd3bd5832ca38970147c9ea9696d939fcc4bed",431376],["d1af806e577699e3f2bb4a436c40ab4ed1a82de5b5e59ea5ab68ea66acb8eb9e",431473],["9653bb4531e955d95924cdb0d0b43a298cda22301b6e2f0ac7cc3eab7bb0021b",431610],["dcea28eef3145a00656f320256fe1e20f90af8fdfbb8f9a5a5e96a1ec0813d1b",431730],["0e22bfff3473664542795186a69cf26f9dd1fbf2e3e27c72291967ee45bd34d0",431346],["7fa1820ed04711f8e979eb786be7d9ffc872f1322cc78dd524fd6dc4707106d6",431264],["ffc69e1569987cf9349c2430fbb9bdfcf057bae637fe072c7be86156e58bc3f9",431425],["40ac288504b44fc0db7b49b5c9bdd23d8a6c7ad68600fb27b6e3346c0babbe09",431228],["673c822fa71953cc8be145832a0c43534055cc8be07831b295b1e976e0307657",431748],["dd588f5b4557a507e201796fa387fe1e6ed2ac2a6fd110fad13f7a238fec113f",431358],["04f7a31153b32f35ab4046faae2962ce267e0186b3966b35836dfa8e0a741389",431727],["a9afa093927744e43ee90ceb7ddc97aeff12a207cbeb71f21c3aa7108554033f",431248],["7e227ed16999eee99b2716cf4c08ce80e63a941350f2eacb218995aeb4c1d125",431847],["a8f035d0592ba7261c3fc01b1430ede3f4f955f8dc0ae73f852060d9e1fecaea",431681],["960567a9e1699fdcc074a374970091fb2b855e292fad08a313e922b1fcbe11d3",431604],["8feebccba47d71369e1df6bff9d1500470dbb0990fa5e326ea580e8483f669f4",431814],["78ee71631e6899456061d680406f291ccc43f2aa9dc6e9396202c5c61ffa6fe4",431991],["83e0b1536df4e5841e4e89accc46b7dc185f81323886d0d4e0d871b7fbfce942",431674],["ffbf95422a304e4a57750f10f2ccccdc536e9f95ac32de14c2f4690e0ed9c716",431013],["879d4b30162179b58febf06a945ec901e1889db8b94aa3d2c07eead348a43551",431124],["37b982d701ffb5c275ea4c2926befea315d4a9e616a588642acb22a3f7b4f1c2",431264],["fdcb6b8826d468479be7094b816d5f657228dbd3c5b0b4a843f30f11ce926bc4",431340],["6144c79279688e45df53b2696a8db3bff246b61cf2b6d9e1c013cea5188ce5a2",272017],["decc5eac72cdccdce61049c47230cfe4065eac6bb57a00d713c79866e0047519",395908],["6cbb4c22c61543d4cebfb1a1e7b4855e54f3c2ce2b66b1153e9a223d5f58e832",421918],["75aeea4b49a34c4c14b4381994fca56cff20c37621ca01dfa5bd20c5c19eb46c",407966],["f1befe40ea3d6dd1947bf59f6088383aa3285888e5e907557004ac9fe22bf246",413248],["b6e92d838eee6c4b71d582124d6e28e7048ba1439ae1a84953834e8d7cedc56d",422999],["a99c84d4d7a6c45bc630aa2494a7eba479f160167e5d8546c79f4ae3476a381c",429439],["5004ac18c4bc888b7eef0730a482f97d2c9e3c3f6a1f51216e5c851b4b661881",429126],["838cae67b8a2c6af8f9971e14a40c12df967fc8f114da109a22769228aba83f6",429214],["fce0830295296ae83991df99b4b6c2d22925d0e05f47497eff2cad14dd0612de",429186],["9b8be8ba1939e74a96abe365f78f8746e263f8813cde70a1f5399a4386bfb08a",430569],["58f8d865866eea7b57dacb8339aaaf365818a6008d4046d3014e6746b46e4bec",428659],["f0609de58714a8e80d46a851c42e263b8ad3d9a12a05dfff639ae6aee023dae0",428853],["f3f28a6ff08e86106723f5df639296b9c9f64769c34913ff81ec5342eeb4c4fd",429194],["e061aa328425f2578413a755730fd2bf9ada38b5802d89995f92f7128a0ec91f",428038],["6c7e04161f90193d24e659683ab075beaf3b00de6c9ee49c6ad1a5a666846687",419755],["532701a79285d75c832d3cb214dfcda9f16cfe00f8c380e7371831e933be68c1",417853],["b3dd465d3a9fbd718ac78a157cc9d8280c0bc3a61606ad67e4d360d916bc0243",398232],["e55b3c1f95cdfdc2793975703e99d41b8ef7b075a6ef59ac38653e645aa37e7d",429667],["83bfea21ef0917a9fedf616b81b44c16e968c8e2b8fc7d3c2fc379bac060b3e7",431120],["31851c1830fc9dc8e0a57ab5c671b41bfac84406ec647cfc80f6d8ecb20ff422",431267],["3b5b022b850e9cfb1f2011799978fe84f5a3c539f1ffcd02d2164d2f96ef43d4",431190],["8067faae9fde2a63588265dc9a235f220e52843f862c69525e82aa2e215e1917",430395],["d9d008d2732774234a9c6cf670c20b986cf0ee1c8cebda2424c89dec697995c7",430987],["9e69a75321b408b3a226775a72c14e44732069e46ae7069ae7d06acc71440d56",431358],["898892aef313f81822d03eb7e10a7fa816a1abad2d08e2fba6feaf25eede71c2",431089],["f2efee40d43a1a5263ed06243e5cc037d3777c7f35b6d371085ff36e3cbdcf23",431011],["799a26ba0a5de39728a93f84aee163b9f081881652bc7a276343b0cd53f43709",431182],["5b92f6f32e9949d0b29a356b863622571acd1177fc6db83a397a41e13cf2431f",430384],["69233ec9b3027dde306b9aba39c86118e0cd52331c1dffb04a2181a1ca29e5e0",431422],["ec705064be98e7ac167016eb08f692e64d6b208e778e1c559fe5f427389ad595",414932],["2d1d1c7b843c5b4f59e4ebe2a6c544342f1a452de3983b50604c9b651e8c8172",431127],["cf08ba7e813a12f5d653cd9c1b783222ed721ba6d2eba2a7a72d01adc93ac42f",429884],["c24e5b84df6f82731d5048b144b9d6450ce86e43078bdfe2aa0237ecb3c6420f",409021],["5b42d2b724336a63c3b7679b2d4e977b06d0c5891d12c027cbdc195e61b80553",431437],["ec3b4badccbbedfe7c1bfb0cd22ee9310000f81d40237919a0c88962483360c0",427834],["0bcc1579d5a55b4ec7f1643417a6c8ec9d4cc3be028f2ea24de8993f4b42bba5",430753],["509529d876415ae41b52a25af7876896330ef9b7776900467da5648754263d26",429954],["c95eda7c76308b7708fbbf5468e6a1849c8b731b48ab3fcd35b7c4484f3e508e",429433],["16dfdebcedc56f894362509581c23fda90b9fbe814d4d47ff44a9379ab0e94f2",430562],["a90a3ca0188e64f94978960751fe7ba5e30cdb928fd7668983abdfa4643ed660",430663],["77ec77a652038d468d9c3a75f5f6c22275f93c49ebd5d8c1659c68d01a8e640a",427802],["c37396a8d5965ea8b3d80dbc815282a915d1905726d6335f69168103a6aa9d6d",428832],["68df3f82d42f18951529fea60f6c0a25407906f16caaa80b34627c4978cbfaf6",74641],["8306e7a43bd55392bfbab2ec6faa18094814157d512bae6c7e30ff85a72c6f47",93091],["472d4398482e7647409ffde3a99fb080efc40e8e588432df5e0fc138625af4f2",373317],["d3b9251b5099d0a0c533e5584cb419a0913bf413114e188d18d0191c8d74f9d3",430771],["a92cfeb47231de36d2babaf8a8ae433c583633d1ae8ed13196357b3bc9851d4c",430748],["d01ecd611e8ba2a6a4ce216821f713d78d1008c73ddea52774330fd2ee915927",430780],["9c60a2fb1df0e6bc0dca99e62f847e97d6ddb2ed7cd425facd2a10e03d344375",430745],["262743bdce6a19bac1d8da1471465733bf9e75775e3c43fbac0a08b3059e9629",430750],["93ae552c2c4990eb677fe8b01dff6eec53d192ac7bc580a5791cb27ad6cc1fca",430755],["b050ec6d5a59ecc6ddb98807accd1a20581689490765bbe07bfe561819d9474f",430807],["b789a40decf41501ff1908c5dda786a34807306777570a9c56e69c0fa441d78e",430771],["0106bbefe2409549d56e17318062addc06ba59c900b051be6398ee4deb20f115",430747],["6d32b3d727b7b4c034dec5c7f1bde619a23f2a3302bfd9c89d675b4f679adb12",430711],["4666fd106cbd94939f0fd40406c1982ed6938ec6a6a3b5c62502ec9af56ff64d",430733],["450c9619dcc6160ec79c1db47a75c9f6bfa9bdfb06aa42dc1ff93e25f0d008d6",430726],["d10b64cc7e12667e63bec7a12fff2b95c45f6b5469de564c51e4c16cee99fbde",430759],["bf747b53cfad1a983182d9bd6aaf06323b422df3e2669c767e4ea10b41ca8e6c",430737],["6e56cf6e3223fe6bf5927e89c67a890268d882520da9473a814021e0fcf1150f",430702],["c27bf4a0e9b465307368e8b8c855cdf310408f54a736ae09694366023716c1ed",430785],["60167eb370359b5cdddab216ab19ca93e8cd348425084fa88a4d810a0e224302",430741],["3bd64f4f09acef7f62668d57ae06d845aefc624cf2150156565e49b49b879907",430786],["c8ef8beba692ae0bb7317e698ac3edd0c5c2ea4edfa3026b17d402646758890f",430778],["b73bd2ab89f7059aadce5847c250145185ea1c1609480eb0c045f0e198bcf919",430722],["487742f44d1e18f2743d7281f28c590a61765bc17e35a4979e2e62d87d757e8f",430794],["1cccc413f09b5cb11363586f43a7b2795512d7283ed51e23c015afa0b7f97819",358084],["11ca5bc44f2886e772b92c6311480b11c7e8e5a1b644db830d70a8c2f0bfc2fa",125324],["fd808c061bc56a23e2da3db91e59f4c87d719e0c974d5358684f193b2cad2ecf",129812]]};
+const root=new URL('./',location.href).href,local=name=>new URL(name,root).href;
+const by=id=>document.getElementById(id);
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const brief=(promise,ms)=>Promise.race([promise.catch(()=>null),wait(ms).then(()=>null)]);
+const secure='no-referrer',cacheName='ps-showcase-data-'+P.id;
+const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
+const size=n=>(n/1e6).toFixed(1);
+const stand=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const fragment=new URLSearchParams(location.hash.slice(1)).get('key');
+const fragOK=/^[A-Za-z0-9_-]{43}$/.test(fragment||'');
+const entry=local('?v='+P.id)+(fragOK?'#key='+fragment:'');
+// A data-URL manifest keeps the fragment in the launch shortcut even if the
+// installed web app gets a storage partition separate from Safari's.
+const icon=local('icon.png'),m=document.createElement('link');
+m.rel='manifest';
+m.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify({
+  id:root,scope:root,start_url:entry,name:'抽卡模拟器 · 展柜版',short_name:'抽卡模拟器',lang:'zh-CN',
+  background_color:'#101215',theme_color:'#101215',display:'standalone',
+  icons:[{src:icon,sizes:'192x192',type:'image/png'}]
+}));
+document.head.append(m);
+if(stand)by('tip').textContent='主屏幕版会单独保存卡图和拆卡记录。请保留原二维码。';
+else if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))by('tip').textContent='请收藏当前专属链接，之后用同一浏览器再次打开。';
+function status(title,note,percent,label=''){
+ by('status').textContent=title;
+ by('hint').textContent=note;
+ by('track').hidden=percent==null;
+ by('counter').textContent=label;
+ if(percent!=null){by('track').setAttribute('aria-valuenow',String(percent));by('fill').style.width=percent+'%'}
+}
+function notice(title,note,retry){
+ status(title,note,null);
+ const act=by('act');act.hidden=!retry;
+ if(retry){act.textContent=retry;act.onclick=()=>location.reload()}
+}
+function vault(key){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('PackStudio-Showcase-Device-v1',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('keys');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result;
+   try{
+    const t=db.transaction('keys',key?'readwrite':'readonly'),s=t.objectStore('keys');
+    const op=key?s.put(key,P.id):s.get(P.id);
+    t.oncomplete=()=>{db.close();resolve(op.result)};
+    t.onabort=()=>{db.close();reject(t.error)};
+   }catch(e){db.close();reject(e)}
+  };
+ });
+}
+async function control(){
+ if(!navigator.serviceWorker||!self.caches)return false;
+ const url=local('sw.js?v='+P.id);
+ const exact=reg=>reg?.scope===root&&reg.active?.scriptURL===url&&reg.active?.state==='activated';
+ let reg=await navigator.serviceWorker.getRegistration(root);
+ if(!exact(reg)){
+  reg=await navigator.serviceWorker.register(url,{scope:root,updateViaCache:'none'});
+  for(let i=0;i<95&&!exact(reg);i++)await wait(100);
+ }
+ if(!exact(reg))return false;
+ const index=await caches.match(local('index.html'),{cacheName:'ps-showcase-shell-'+P.id});
+ return !!index?.ok;
+}
+async function pull(url,sha,bytes){
+ for(let i=0;i<3;i++){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),24000);
+  try{
+   const r=await fetch(url,{signal:ctrl.signal,cache:'no-store',credentials:'omit',referrerPolicy:secure,redirect:'error'});
+   if(r.ok){
+    const b=await r.arrayBuffer();
+    if(b.byteLength===bytes&&await hash(b)===sha)return b;
+   }
+  }catch{}finally{clearTimeout(timer)}
+  if(navigator.onLine===false)break;
+  await wait(350*(i+1));
+ }
+ throw Error('download');
+}
+async function start(){
+ if(!self.isSecureContext||!self.crypto?.subtle||!self.DecompressionStream)return notice('请用新版浏览器打开','请用更新后的 Safari 或 Chrome 打开原二维码，避免在聊天软件内直接预览。');
+ let key;
+ if(fragOK){
+  const raw=Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+  key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ }else key=await brief(vault(),1800);
+ if(!key)return notice('请用原二维码打开',stand?'这个主屏幕入口没有保留专属链接。请用相机重新扫码，在 Safari 中收藏完整网址后直接打开。':'请用系统相机扫描完整二维码，用 Safari 或 Chrome 打开。');
+ const worker=brief(control(),15000);
+ const storage=self.caches?await brief(caches.open(cacheName),1800):null;
+ let cursor=0,done=0,downloaded=0,stopped=false,durable=!!storage;
+ const segments=new Array(P.parts.length);
+ const jobs=P.parts.map(([sha,n],i)=>[sha,n,local(sha.slice(0,24)+'.bin'),i]);
+ const update=()=>{
+  const pct=Math.floor(done/P.total*95);
+  status(downloaded?'正在保存卡图':'正在读取卡图',downloaded?'首次打开请保持联网。关闭后重新扫码可以继续下载。':'正在检查这个浏览器中已保存的离线内容。',pct,size(done)+' / '+size(P.total)+' MB');
+ };
+ update();
+ async function consume(){
+  try{
+   while(cursor<jobs.length&&!stopped){
+    const [sha,n,url,start]=jobs[cursor++];
+    let b;
+    if(storage)try{
+     const r=await storage.match(url);
+     if(r?.ok){const v=await r.arrayBuffer();if(v.byteLength===n&&await hash(v)===sha)b=v}
+    }catch{}
+    if(!b){
+     downloaded++;
+     update();
+     b=await pull(url,sha,n);
+     if(storage)try{
+      await storage.put(url,new Response(b,{headers:{'Content-Type':'application/octet-stream'}}));
+      const check=await storage.match(url);
+      if(!check?.ok||await hash(await check.arrayBuffer())!==sha)durable=false;
+     }catch{durable=false}
+    }
+    if(stopped)break;
+    const encoded=b instanceof Uint8Array?b:new Uint8Array(b);
+    try{
+     const packed=await crypto.subtle.decrypt({name:'AES-GCM',iv:encoded.subarray(0,12),additionalData:new TextEncoder().encode('PACK-STUDIO/SHOWCASE/1')},key,encoded.subarray(12));
+     const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+     segments[start]=await new Response(stream).blob();
+    }catch{throw Error('invalid-content')}
+    done+=n;
+    update();
+   }
+  }catch(e){stopped=true;throw e}
+ }
+ try{await Promise.all([consume(),consume(),consume(),consume(),consume()])}
+ catch(e){if(e.message==='invalid-content')return notice('无法验证此版本','请用完整的专属链接或原二维码重新打开。');return notice('下载暂时中断','请检查网络。已保存的卡图会保留，继续时只补齐缺失部分。','继续下载')}
+ status('正在核对卡图','即将打开产品画册。',97,'97%');
+ let clear;
+ try{
+  clear=new Blob(segments,{type:'text/html;charset=utf-8'});
+  segments.length=0;
+  if(clear.size!==P.bytes||await hash(await clear.arrayBuffer())!==P.hash)throw Error('verify');
+ }catch{return notice('无法验证此版本','请重新扫描原二维码，使用完整的专属链接打开。')}
+ if(fragOK)await brief(vault(key),1000);
+ status('正在确认离线保存','正在检查本机能否离线启动。',99,'99%');
+ const saved=durable&&await worker;
+ if(saved&&navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+ const first=downloaded>0;
+ const title=saved?(first?'已保存，可以断网拆卡':'离线版已就绪'):'本次可以在线试玩';
+ const note=saved?'下次用同一浏览器打开这个网址，无需联网。':'离线保存未完成。请检查可用空间，用非隐私模式重新扫码。';
+ status(title,note,100,'100%');
+ const toast=by('toast');
+ toast.textContent=saved?'已存至本机 · 可离线拆卡':'未确认离线保存，请稍后重新扫码';
+ const frame=document.createElement('iframe');
+ const src=URL.createObjectURL(clear);
+ clear=null;
+ frame.title='抽卡模拟器 · 展柜版';frame.referrerPolicy=secure;
+ frame.style.visibility='hidden';
+ const waitUntil=Date.now()+(saved?(first?1450:100):2600);
+ frame.onload=async()=>{
+  // The nested application uses fragment navigation throughout its lifetime.
+  await wait(Math.max(0,waitUntil-Date.now()));
+  by('shell').hidden=true;
+  document.body.style.overflow='hidden';
+  frame.style.visibility='visible';
+  if(first||!saved){
+   toast.hidden=false;
+   setTimeout(()=>{toast.hidden=true},saved?2300:4500);
+  }
+ };
+ frame.src=src;document.body.append(frame);
+}
+addEventListener('hashchange',()=>location.reload());
+start().catch(()=>notice('暂时无法打开','请确认网络和设备可用空间，在 Safari 或 Chrome 中重新打开。','重新打开'));
+})();
+</script>
+</body>
+</html>
