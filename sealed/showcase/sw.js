@@ -7,9 +7,9 @@ const files=['index.html','icon.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   for (const name of files) {
-    const r=await fetch(path(name+'?v='+RELEASE+'&boot=2'),{cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit'});
+    const r=await fetch(path(name+'?v='+RELEASE+'&boot=3'),{cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit'});
     if (!r.ok||r.redirected)throw Error('installer unavailable');
-    if(name==='index.html'&&!(await r.clone().text()).includes('SHOWCASE_DIRECT_V2'))throw Error('incomplete update');
+    if(name==='index.html'&&!(await r.clone().text()).includes('SHOWCASE_DIRECT_V3'))throw Error('incomplete update');
     if(name==='index.html'&&!(await r.clone().text()).includes('"id":"'+RELEASE+'"'))throw Error('installer mismatch');
     await cache.put(path(name),r);
   }
