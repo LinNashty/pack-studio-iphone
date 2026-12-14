@@ -101,8 +101,8 @@ async function zipGame(clear){
  const header=new DataView(new ArrayBuffer(30)),central=new DataView(new ArrayBuffer(46)),end=new DataView(new ArrayBuffer(22));
  const u16=(v,i,n)=>v.setUint16(i,n,true),u32=(v,i,n)=>v.setUint32(i,n,true);
  u32(header,0,0x04034b50);u16(header,4,20);u16(header,8,method);
- u16(header,12,((2026-1980)<<9)|(12<<5)|13);
- u32(header,14,1290585228);u32(header,18,data.size);u32(header,22,clear.size);u16(header,26,name.length);
+ u16(header,12,((2026-1980)<<9)|(12<<5)|14);
+ u32(header,14,1290804336);u32(header,18,data.size);u32(header,22,clear.size);u16(header,26,name.length);
  u32(central,0,0x02014b50);u16(central,4,20);
  new Uint8Array(central.buffer,6,26).set(new Uint8Array(header.buffer,4));
  u32(end,0,0x06054b50);u16(end,8,1);u16(end,10,1);u32(end,12,central.byteLength+name.length);
